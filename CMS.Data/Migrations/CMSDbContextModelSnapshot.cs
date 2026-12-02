@@ -47,7 +47,6 @@ namespace CMS.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("OwnerId")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<decimal>("Price")
@@ -304,7 +303,6 @@ namespace CMS.Data.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PublishedById")
-                        .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
                     b.Property<int>("Status")
@@ -363,6 +361,9 @@ namespace CMS.Data.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("bit");
+
+                    b.Property<string>("FCMToken")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FullName")
                         .IsRequired()
@@ -566,9 +567,7 @@ namespace CMS.Data.Migrations
                 {
                     b.HasOne("CMS.Data.Models.User", "Owner")
                         .WithMany("Advertisements")
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("OwnerId");
 
                     b.Navigation("Owner");
                 });
@@ -635,9 +634,7 @@ namespace CMS.Data.Migrations
 
                     b.HasOne("CMS.Data.Models.User", "PublishedBy")
                         .WithMany("Tracks")
-                        .HasForeignKey("PublishedById")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("PublishedById");
 
                     b.Navigation("Category");
 

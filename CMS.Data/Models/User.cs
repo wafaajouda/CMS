@@ -14,6 +14,7 @@ namespace CMS.Data.Models
         public DateTime? BOD { get; set; }
         public string? ImageUrl { get; set; }
         public UserType UserType { get; set; }
+        public string? FCMToken { get; set; }
         public bool IsDelete { get; set; }
         public DateTime CreatedAt { get; set; }
         public string? CreatedBy { get; set; }
