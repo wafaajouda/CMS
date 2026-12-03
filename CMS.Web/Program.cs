@@ -5,21 +5,32 @@ using CMS.Infrastructure.Middlewares;
 using CMS.Infrastructure.Services;
 using CMS.Infrastructure.Services.Advertisements;
 using CMS.Infrastructure.Services.Categories;
+using CMS.Infrastructure.Services.Notifications;
+using CMS.Infrastructure.Services.Posts;
+using CMS.Infrastructure.Services.Tracks;
 using CMS.Infrastructure.Services.Users;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+FirebaseApp.Create(new AppOptions()
+{
+    Credential = GoogleCredential.FromFile(Path.Combine(builder.Environment.WebRootPath, "cmsweb-69530-firebase-adminsdk-fbsvc-ba6e446da7.json"))
+});
 
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 builder.Services.AddDbContext<CMSDbContext>(options =>
     options.UseSqlServer(connectionString));
+
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 
 builder.Services.AddIdentity<User, IdentityRole>(config =>
 {
+    config.SignIn.RequireConfirmedAccount = false;
     config.User.RequireUniqueEmail = true;
     config.Password.RequireDigit = false;
     config.Password.RequiredLength = 6;
@@ -41,6 +52,10 @@ builder.Services.AddTransient<IFileService, FileService>();
 builder.Services.AddTransient<IUserService, UserService>();
 builder.Services.AddTransient<ICategoryService, CategoryService>();
 builder.Services.AddTransient<IAdvertisementService, AdvertisementService>();
+builder.Services.AddTransient<ITrackService, TrackService>();
+builder.Services.AddTransient<IPostService, PostService>();
+builder.Services.AddTransient<IDashboardService, DashboardService>();
+builder.Services.AddTransient<INotificationService, NotificationService>();
 
 var app = builder.Build();
 
@@ -72,5 +87,7 @@ app.MapControllerRoute(
 
 app.MapRazorPages()
    .WithStaticAssets();
+
+app.SeedDb();
 
 app.Run();
