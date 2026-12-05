@@ -361,3 +361,4 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/CMS.Web/wwwroot/cmsweb-69530-firebase-adminsdk-fbsvc-ba6e446da7.json
