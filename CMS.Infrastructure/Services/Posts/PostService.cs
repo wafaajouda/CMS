@@ -29,6 +29,7 @@ namespace CMS.Infrastructure.Services.Posts
             _fileService = fileService;
             _emailService = emailService;
             _notificationService = notificationService;
+
         }
 
         public async Task<ResponseDto> GetAll(Pagination pagination, Query query)
@@ -109,7 +110,7 @@ namespace CMS.Infrastructure.Services.Posts
 
         public async Task<UpdatePostDto> Get(int id)
         {
-            var post = await _db.Posts.Include(x => x.Attachments).SingleOrDefaultAsync(x => x.Id == id && !x.IsDelete);
+            var post = await _db.Posts.SingleOrDefaultAsync(x => x.Id == id && !x.IsDelete);
             if (post == null)
             {
                 throw new EntityNotFoundException();
@@ -122,7 +123,7 @@ namespace CMS.Infrastructure.Services.Posts
             }
             return dto;
         }
-
+        
         public async Task<int> Delete(int id)
         {
             var post = await _db.Posts.SingleOrDefaultAsync(x => x.Id == id && !x.IsDelete);
