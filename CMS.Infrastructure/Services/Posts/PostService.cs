@@ -5,7 +5,9 @@ using CMS.Core.Exceptions;
 using CMS.Core.ViewModels;
 using CMS.Data;
 using CMS.Data.Models;
+using CMS.Infrastructure.Services.Notifications;
 using CMS.Infrastructure.Services.Users;
+using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -19,12 +21,14 @@ namespace CMS.Infrastructure.Services.Posts
         public readonly IMapper _mapper;
         private readonly IEmailService _emailService;
         public readonly IFileService _fileService;
-        public PostService(CMSDbContext db, IMapper mapper, IFileService fileService, IEmailService emailService)
+        public readonly INotificationService _notificationService;
+        public PostService(CMSDbContext db, IMapper mapper, IFileService fileService, IEmailService emailService, INotificationService notificationService)
         {
             _db = db;
             _mapper = mapper;
             _fileService = fileService;
             _emailService = emailService;
+            _notificationService = notificationService;
 
         }
 
@@ -78,6 +82,32 @@ namespace CMS.Infrastructure.Services.Posts
             return post.Id;
         }
 
+        public async Task<int> Update(UpdatePostDto dto)
+        {
+            var post = await _db.Posts.SingleOrDefaultAsync(x => x.Id == dto.Id && !x.IsDelete);
+            if (post == null)
+            {
+                throw new EntityNotFoundException();
+            }
+
+            var updatedPost = _mapper.Map(dto, post);
+            _db.Posts.Update(updatedPost);
+            await _db.SaveChangesAsync();
+
+            if (dto.Attachments != null)
+            {
+                foreach (var a in dto.Attachments)
+                {
+                    var postAttachment = new PostAttachment();
+                    postAttachment.AttachmentUrl = await _fileService.SaveFile(a, "Images");
+                    postAttachment.PostId = post.Id;
+                    await _db.PostAttachments.AddAsync(postAttachment);
+                    await _db.SaveChangesAsync();
+                }
+            }
+            return post.Id;
+        }
+
         public async Task<UpdatePostDto> Get(int id)
         {
             var post = await _db.Posts.SingleOrDefaultAsync(x => x.Id == id && !x.IsDelete);
@@ -86,8 +116,14 @@ namespace CMS.Infrastructure.Services.Posts
                 throw new EntityNotFoundException();
             }
 
-            return _mapper.Map<UpdatePostDto>(post);
+            var dto = _mapper.Map<UpdatePostDto>(post);
+            if(post.Attachments != null)
+            {
+                dto.PostAttachments = _mapper.Map<List<PostAttachmentViewModel>>(post.Attachments);
+            }
+            return dto;
         }
+        
         public async Task<int> Delete(int id)
         {
             var post = await _db.Posts.SingleOrDefaultAsync(x => x.Id == id && !x.IsDelete);
@@ -97,6 +133,18 @@ namespace CMS.Infrastructure.Services.Posts
             }
             post.IsDelete = true;
             _db.Posts.Update(post);
+            await _db.SaveChangesAsync();
+            return post.Id;
+        }
+
+        public async Task<int> RemoveAttachment(int id)
+        {
+            var post = await _db.PostAttachments.SingleOrDefaultAsync(x => x.Id == id);
+            if (post == null)
+            {
+                throw new EntityNotFoundException();
+            }
+            _db.PostAttachments.Remove(post);
             await _db.SaveChangesAsync();
             return post.Id;
         }
@@ -128,6 +176,17 @@ namespace CMS.Infrastructure.Services.Posts
             post.Status = status;
             _db.Posts.Update(post);
             await _db.SaveChangesAsync();
+
+            if(post.Author.FCMToken !=  null)
+            {
+                await _notificationService.SendByFCM(post.Author.FCMToken, new NotificationDto()
+                {
+                    Title = "Update Post",
+                    Body = "By Ahmed",
+                    Action = NotificationAction.General,
+                    ActionId = ""
+                });
+            }
 
             try
             {

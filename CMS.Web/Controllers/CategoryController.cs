@@ -1,18 +1,16 @@
+﻿using CMS.Core.Constant;
 using CMS.Core.Dtos;
-using CMS.Core.Constant;
-using CMS.Infrastructure.Services.Users;
-using Humanizer;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
 using CMS.Infrastructure.Services.Categories;
+using CMS.Infrastructure.Services.Users;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CMS.Web.Controllers
 {
-    public class CategoryController : Controller
+    public class CategoryController : BaseController
     {
         private ICategoryService _categoryService;
 
-        public CategoryController(ICategoryService categoryService)
+        public CategoryController(ICategoryService categoryService, IUserService userService) : base(userService)
         {
             _categoryService = categoryService;
         }

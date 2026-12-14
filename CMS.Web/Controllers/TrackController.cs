@@ -11,12 +11,12 @@ using CMS.Infrastructure.Services.Tracks;
 
 namespace CMS.Web.Controllers
 {
-    public class TrackController : Controller
+    public class TrackController : BaseController
     {
         private ITrackService _trackService;
         private ICategoryService _categoryService;
 
-        public TrackController(ITrackService trackService, ICategoryService categoryService)
+        public TrackController(ITrackService trackService, ICategoryService categoryService, IUserService userService) : base(userService)
         {
             _trackService = trackService;
             _categoryService = categoryService;

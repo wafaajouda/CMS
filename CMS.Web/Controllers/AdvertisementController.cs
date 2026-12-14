@@ -10,11 +10,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace CMS.Web.Controllers
 {
-    public class AdvertisementController : Controller
+    public class AdvertisementController : BaseController
     {
         private IAdvertisementService _advertisementService;
 
-        public AdvertisementController(IAdvertisementService advertisementService)
+        public AdvertisementController(IAdvertisementService advertisementService, IUserService userService) :base(userService)
         {
             _advertisementService = advertisementService;
         }

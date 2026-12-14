@@ -15,5 +15,7 @@ namespace CMS.Infrastructure.Services.Posts
         Task<int> Delete(int id);
         Task<List<ContentChangeLogViewModel>> GetLog(int id);
         Task<int> UpdateStatus(int id, ContentStatus status);
+        Task<int> Update(UpdatePostDto dto);
+        Task<int> RemoveAttachment(int id);
     }
 }

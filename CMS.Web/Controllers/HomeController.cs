@@ -1,20 +1,25 @@
 using CMS.Infrastructure.Services;
+using CMS.Infrastructure.Services.Users;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
 namespace CMS.Web.Controllers
 {
-    public class HomeController : Controller
+    public class HomeController : BaseController
     {
         private readonly IDashboardService _dashboardService;
 
-        public HomeController(IDashboardService dashboardService)
+        public HomeController(IDashboardService dashboardService, IUserService userService) : base(userService)
         {
             _dashboardService = dashboardService;
         }
 
         public async Task<IActionResult> Index()
         {
+            if(userType != "Adminstrator")
+            {
+                return Redirect("/category");
+            }
             var data = await _dashboardService.GetData();
             return View(data);
         }

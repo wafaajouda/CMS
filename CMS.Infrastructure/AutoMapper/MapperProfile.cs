@@ -36,7 +36,7 @@ namespace CMS.Infrastructure.AutoMapper
                 .ForMember(x => x.Status, x => x.MapFrom(x => x.Status.ToString()));
             CreateMap<CreatePostDto, Post>().ForMember(x => x.Attachments, x => x.Ignore());
             CreateMap<UpdatePostDto, Post>().ForMember(x => x.Attachments, x => x.Ignore());
-            CreateMap<Post, UpdatePostDto>();
+            CreateMap<Post, UpdatePostDto>().ForMember(x => x.Attachments, x => x.Ignore()).ForMember(x => x.PostAttachments, x => x.Ignore());
             CreateMap<PostAttachment, PostAttachmentViewModel>();
 
             CreateMap<ContentChangeLog, ContentChangeLogViewModel>();
